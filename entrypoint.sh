@@ -11,7 +11,7 @@ echo "🚀 Starting 3x-ui panel..."
 x-ui start
 
 echo "⏳ Waiting for x-ui database to be created..."
-sleep 5
+sleep 10
 
 echo "🐍 Running init_inbounds.py to create default inbounds..."
 python3 /init_inbounds.py
