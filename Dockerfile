@@ -8,14 +8,20 @@ RUN apt-get update && apt-get install -y \
     python3 \
     nginx \
     gettext-base \
-    git \
+    unzip \
     && rm -rf /var/lib/apt/lists/*
 
-# نصب 3x-ui با استفاده از git clone (مطمئن‌ترین روش)
-RUN git clone https://github.com/mhsanaei/3x-ui.git /tmp/3x-ui && \
-    cd /tmp/3x-ui && \
-    bash install.sh -y && \
-    cd / && rm -rf /tmp/3x-ui
+# نصب مستقیم xray-core
+RUN mkdir -p /usr/local/x-ui && \
+    cd /usr/local/x-ui && \
+    curl -Ls https://github.com/mhsanaei/3x-ui/releases/latest/download/x-ui-linux-amd64.tar.gz -o x-ui.tar.gz && \
+    tar -xzf x-ui.tar.gz && \
+    rm x-ui.tar.gz && \
+    chmod +x x-ui
+
+# نصب پنل 3x-ui (نسخه‌ی ثابت و پایدار)
+RUN cd /usr/local/x-ui && \
+    ./x-ui -y
 
 COPY nginx.conf.template /etc/nginx/nginx.conf.template
 COPY entrypoint.sh /entrypoint.sh
