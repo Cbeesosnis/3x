@@ -8,10 +8,14 @@ RUN apt-get update && apt-get install -y \
     python3 \
     nginx \
     gettext-base \
+    git \
     && rm -rf /var/lib/apt/lists/*
 
-# نصب 3x-ui با استفاده از bash به جای sh
-RUN curl -Ls https://raw.githubusercontent.com/mhsanaei/3x-ui/master/install.sh | bash -s - -y
+# نصب 3x-ui با استفاده از git clone (مطمئن‌ترین روش)
+RUN git clone https://github.com/mhsanaei/3x-ui.git /tmp/3x-ui && \
+    cd /tmp/3x-ui && \
+    bash install.sh -y && \
+    cd / && rm -rf /tmp/3x-ui
 
 COPY nginx.conf.template /etc/nginx/nginx.conf.template
 COPY entrypoint.sh /entrypoint.sh
