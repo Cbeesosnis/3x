@@ -12,8 +12,11 @@ RUN apt-get update && apt-get install -y \
     git \
     && rm -rf /var/lib/apt/lists/*
 
-# نصب 3x-ui با استفاده از install.sh در حالت غیرتعاملی
-RUN bash <(curl -Ls https://raw.githubusercontent.com/mhsanaei/3x-ui/main/install.sh)
+# تنظیم shell به bash
+SHELL ["/bin/bash", "-c"]
+
+# نصب 3x-ui
+RUN curl -Ls https://raw.githubusercontent.com/mhsanaei/3x-ui/main/install.sh | bash -s
 
 COPY nginx.conf.template /etc/nginx/nginx.conf.template
 COPY entrypoint.sh /entrypoint.sh
