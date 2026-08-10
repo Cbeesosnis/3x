@@ -1,5 +1,7 @@
 #!/bin/bash
 
+set -e
+
 echo "🔄 Generating Nginx config with PORT=${PORT}..."
 envsubst '${PORT}' < /etc/nginx/nginx.conf.template > /etc/nginx/sites-enabled/default
 
@@ -7,9 +9,8 @@ echo "🚀 Starting Nginx in background..."
 nginx -g "daemon off;" &
 NGINX_PID=$!
 
-echo "🚀 Starting 3x-ui panel without systemd..."
-# اجرای مستقیم x-ui بدون systemctl
-/usr/local/x-ui/x-ui start
+echo "🚀 Starting 3x-ui panel with 'run' command..."
+/usr/local/x-ui/x-ui run &
 
 echo "⏳ Waiting for x-ui database to be created..."
 sleep 10
