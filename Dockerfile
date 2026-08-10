@@ -1,6 +1,7 @@
 FROM ubuntu:22.04
 
 ENV DEBIAN_FRONTEND=noninteractive
+ENV XUI_NONINTERACTIVE=1
 
 RUN apt-get update && apt-get install -y \
     curl \
@@ -8,18 +9,11 @@ RUN apt-get update && apt-get install -y \
     python3 \
     nginx \
     gettext-base \
-    unzip \
+    git \
     && rm -rf /var/lib/apt/lists/*
 
-# دانلود، استخراج و نصب 3x-ui با مسیردهی صحیح
-RUN mkdir -p /usr/local/x-ui && \
-    cd /usr/local/x-ui && \
-    curl -Ls https://github.com/mhsanaei/3x-ui/releases/latest/download/x-ui-linux-amd64.tar.gz -o x-ui.tar.gz && \
-    tar -xzf x-ui.tar.gz && \
-    rm x-ui.tar.gz && \
-    chmod +x x-ui/x-ui x-ui/bin/xray-linux-* x-ui/x-ui.sh && \
-    cp x-ui/x-ui.sh /usr/bin/x-ui && \
-    ./x-ui/x-ui -y
+# نصب 3x-ui با استفاده از install.sh در حالت غیرتعاملی
+RUN bash <(curl -Ls https://raw.githubusercontent.com/mhsanaei/3x-ui/main/install.sh)
 
 COPY nginx.conf.template /etc/nginx/nginx.conf.template
 COPY entrypoint.sh /entrypoint.sh
