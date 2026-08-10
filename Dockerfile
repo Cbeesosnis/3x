@@ -12,10 +12,8 @@ RUN apt-get update && apt-get install -y \
     git \
     && rm -rf /var/lib/apt/lists/*
 
-# تنظیم shell به bash
+# نصب 3x-ui با استفاده از install.sh
 SHELL ["/bin/bash", "-c"]
-
-# نصب 3x-ui
 RUN curl -Ls https://raw.githubusercontent.com/mhsanaei/3x-ui/main/install.sh | bash -s
 
 COPY nginx.conf.template /etc/nginx/nginx.conf.template
