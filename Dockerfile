@@ -11,16 +11,13 @@ RUN apt-get update && apt-get install -y \
     unzip \
     && rm -rf /var/lib/apt/lists/*
 
-# نصب مستقیم xray-core
+# دانلود، استخراج و نصب 3x-ui (همه در یک مرحله)
 RUN mkdir -p /usr/local/x-ui && \
     cd /usr/local/x-ui && \
     curl -Ls https://github.com/mhsanaei/3x-ui/releases/latest/download/x-ui-linux-amd64.tar.gz -o x-ui.tar.gz && \
     tar -xzf x-ui.tar.gz && \
     rm x-ui.tar.gz && \
-    chmod +x x-ui
-
-# نصب پنل 3x-ui (نسخه‌ی ثابت و پایدار)
-RUN cd /usr/local/x-ui && \
+    chmod +x x-ui && \
     ./x-ui -y
 
 COPY nginx.conf.template /etc/nginx/nginx.conf.template
