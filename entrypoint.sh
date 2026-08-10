@@ -7,8 +7,9 @@ echo "🚀 Starting Nginx in background..."
 nginx -g "daemon off;" &
 NGINX_PID=$!
 
-echo "🚀 Starting 3x-ui panel..."
-x-ui start
+echo "🚀 Starting 3x-ui panel without systemd..."
+# اجرای مستقیم x-ui بدون systemctl
+/usr/local/x-ui/x-ui start
 
 echo "⏳ Waiting for x-ui database to be created..."
 sleep 10
