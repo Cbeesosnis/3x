@@ -20,7 +20,8 @@ def add_inbound(cursor, user_id, port, remark, path):
 
     settings = json.dumps({
         "clients": [],
-        "decryption": "none"
+        "decryption": "none",
+        "fallbacks": []
     })
 
     stream_settings = json.dumps({
@@ -33,17 +34,28 @@ def add_inbound(cursor, user_id, port, remark, path):
     })
 
     sniffing = json.dumps({"enabled": False})
-    allocate = json.dumps({"strategy": "", "concurrency": 0, "refresh": 0})
-
-    cursor.execute("""
-        INSERT INTO inbounds (
-            user_id, up, down, total, remark, enable, expiry_time,
-            listen, port, protocol, settings, stream_settings, sniffing, allocate,
-            created_at, updated_at
-        ) VALUES (?, 0, 0, 0, ?, 1, 0, '0.0.0.0', ?, 'vless', ?, ?, ?, ?, strftime('%s', 'now'), strftime('%s', 'now'))
-    """, (user_id, remark, port, settings, stream_settings, sniffing, allocate))
-
-    print(f"✅ Inbound '{remark}' created on port {port} with path '{path}'")
+    
+    # ستون‌های جدید نسخه 3x-ui (بدون allocate)
+    try:
+        cursor.execute("""
+            INSERT INTO inbounds (
+                user_id, up, down, total, remark, enable, expiry_time,
+                listen, port, protocol, settings, stream_settings, sniffing,
+                created_at, updated_at
+            ) VALUES (?, 0, 0, 0, ?, 1, 0, '0.0.0.0', ?, 'vless', ?, ?, ?, 
+                strftime('%s', 'now'), strftime('%s', 'now'))
+        """, (user_id, remark, port, settings, stream_settings, sniffing))
+        print(f"✅ Inbound '{remark}' created on port {port} with path '{path}'")
+    except sqlite3.OperationalError as e:
+        # اگر ستون‌های دیگری وجود نداشتند، با ستون‌های اصلی امتحان کن
+        print(f"⚠️ Trying simplified insert: {e}")
+        cursor.execute("""
+            INSERT INTO inbounds (
+                user_id, up, down, total, remark, enable, expiry_time,
+                listen, port, protocol, settings, stream_settings, sniffing
+            ) VALUES (?, 0, 0, 0, ?, 1, 0, '0.0.0.0', ?, 'vless', ?, ?, ?)
+        """, (user_id, remark, port, settings, stream_settings, sniffing))
+        print(f"✅ Inbound '{remark}' created on port {port} with path '{path}' (simplified)")
 
 def main():
     wait_for_db()
@@ -61,15 +73,11 @@ def main():
     user_id = user[0]
     print(f"👤 Using user_id: {user_id}")
 
-    # لیست گسترده اینباندها (پورت، توضیح، مسیر)
+    # لیست اینباندها
     inbounds_list = [
         (8080, "IRAN-Direct", "/ir"),
         (8081, "Germany-Socks5", "/de"),
-        (8082, "France-Socks5", "/fr"),
-        (8083, "USA-Socks5", "/us"),
-        (8084, "Japan-Socks5", "/jp"),
-        (8085, "UK-Socks5", "/uk"),
-        (8086, "Netherlands-Socks5", "/nl")
+        (8082, "France-Socks5", "/fr")
     ]
 
     for port, remark, path in inbounds_list:
@@ -77,7 +85,7 @@ def main():
 
     conn.commit()
     conn.close()
-    print("🎉 All 7 inbounds processed successfully!")
+    print("🎉 All inbounds processed successfully!")
 
 if __name__ == "__main__":
     main()
